@@ -136,10 +136,12 @@ class BFSWithTotAgent:
 
     def _generate_final_answer(self, S: List[str]) -> Optional[Dict[str, Any]]:
         """Generate the final answer by selecting the best thought from the last set of states."""
-        if not S:
-            return None
-        final_state = max(S, key=lambda s: self.agent.run(s)["evaluation"])
-        return self.agent.run(final_state)
+        candidates = (self.agent.run(state) for state in S)
+        return max(
+            candidates,
+            key=lambda candidate: candidate["evaluation"],
+            default=None,
+        )
 
     def _run_agent(self, task: str) -> Optional[Dict[str, Any]]:
         """Run the agent to generate a thought and its evaluation."""
